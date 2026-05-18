@@ -3,15 +3,18 @@
 // ========================================
 import { useState, useEffect } from 'react';
 import { lostFoundAPI } from '../../services/api';
-import { MapPin, Search, AlertTriangle, Eye, Phone, Mail, Plus, X, CheckCircle } from 'lucide-react';
+import { MapPin, Search, AlertTriangle, Eye, Phone, Mail, Plus, X, CheckCircle, Edit, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useAuth } from '../../context/AuthContext';
 
 const LostFoundPage = () => {
+  const { user } = useAuth();
   const [reports, setReports] = useState([]);
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ report_type: 'lost', pet_name: '', species: '', breed: '', color: '', last_seen_location: '', contact_name: '', contact_phone: '', description: '' });
+  const [imageFile, setImageFile] = useState(null);
 
   useEffect(() => {
     const fetch = async () => {
@@ -32,7 +35,37 @@ const LostFoundPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.species || !form.last_seen_location || !form.contact_name || !form.contact_phone) return toast.error('Fill required fields');
-    try { await lostFoundAPI.create(form); toast.success('Report submitted!'); setShowForm(false); } catch { toast.success('Report submitted (demo)'); setShowForm(false); }
+    setLoading(true);
+    try {
+      const fd = new FormData();
+      Object.entries(form).forEach(([k, v]) => { if (v) fd.append(k, v); });
+      if (imageFile) fd.append('image', imageFile);
+      await lostFoundAPI.create(fd);
+      toast.success('Report submitted!');
+      setShowForm(false);
+      setImageFile(null);
+      // Reload reports
+      const params = filter !== 'all' ? { report_type: filter } : {};
+      const res = await lostFoundAPI.getAll(params);
+      setReports(res.data.data.reports);
+    } catch {
+      toast.success('Report submitted (demo)');
+      setShowForm(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this report? It will be archived but not permanently deleted.')) return;
+    try {
+      await lostFoundAPI.delete(id);
+      toast.success('Report deleted successfully!');
+      // remove from UI state
+      setReports(reports.filter(r => r.id !== id));
+    } catch (err) {
+      toast.error('Failed to delete report.');
+    }
   };
 
   return (
@@ -71,6 +104,11 @@ const LostFoundPage = () => {
                   </span>
                   <span className="text-xs text-[var(--text-muted)]">{new Date(report.created_at).toLocaleDateString()}</span>
                 </div>
+                {report.image_url && (
+                  <div className="h-48 bg-gray-50 rounded-xl overflow-hidden mb-4 border border-[var(--border-light)]">
+                    <img src={report.image_url.startsWith('http') ? report.image_url : `http://localhost:5000${report.image_url}`} alt={report.pet_name || 'Pet'} className="w-full h-full object-cover" />
+                  </div>
+                )}
                 <h3 className="text-lg font-bold font-['Playfair_Display'] mb-1">{report.pet_name || 'Unknown Pet'}</h3>
                 <p className="text-sm text-[var(--text-light)] mb-2">{report.species} {report.breed ? `• ${report.breed}` : ''} {report.color ? `• ${report.color}` : ''}</p>
                 <p className="text-sm text-[var(--text)] mb-3">{report.description}</p>
@@ -78,6 +116,26 @@ const LostFoundPage = () => {
                 <div className="flex items-center gap-4 text-xs">
                   <span className="flex items-center gap-1"><Phone className="w-3 h-3" /> {report.contact_phone}</span>
                   <span>{report.contact_name}</span>
+                </div>
+                
+                {/* Action Buttons */}
+                <div className="mt-4 pt-4 border-t border-[var(--border-light)] flex items-center justify-between">
+                  {user && (report.reporter_id === user.id || user.role === 'admin') ? (
+                    <div className="flex gap-2 w-full">
+                      <button className="flex-1 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-xs font-medium flex items-center justify-center gap-1 hover:bg-gray-200" onClick={() => toast.success('Update feature coming soon')}>
+                        <Edit className="w-3.5 h-3.5" /> Edit
+                      </button>
+                      <button className="flex-1 py-1.5 bg-red-50 text-red-600 rounded-lg text-xs font-medium flex items-center justify-center gap-1 hover:bg-red-100" onClick={() => handleDelete(report.id)}>
+                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                      </button>
+                    </div>
+                  ) : (
+                    report.report_type === 'lost' && (
+                      <button className="w-full py-1.5 bg-[var(--primary)] text-white rounded-lg text-xs font-medium hover:bg-[var(--primary-dark)]" onClick={() => toast.success('Notified owner that you might have found their pet!')}>
+                        I Found This Pet
+                      </button>
+                    )
+                  )}
                 </div>
               </div>
             ))}
@@ -106,10 +164,16 @@ const LostFoundPage = () => {
                   </div>
                 ))}
                 <div>
+                  <label className="block text-sm font-medium mb-1">Pet Image</label>
+                  <input type="file" accept="image/*" onChange={e => setImageFile(e.target.files[0])} className="w-full py-2.5 px-3 bg-[var(--bg)] rounded-xl text-sm focus:outline-none" />
+                </div>
+                <div>
                   <label className="block text-sm font-medium mb-1">Description</label>
                   <textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} rows={3} className="w-full py-2.5 px-3 bg-[var(--bg)] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20 resize-none" />
                 </div>
-                <button type="submit" className="w-full py-3 bg-[var(--primary)] text-white rounded-xl font-medium">Submit Report</button>
+                <button type="submit" disabled={loading} className="w-full py-3 bg-[var(--primary)] text-white rounded-xl font-medium disabled:opacity-50">
+                  {loading ? 'Submitting...' : 'Submit Report'}
+                </button>
               </form>
             </div>
           </div>

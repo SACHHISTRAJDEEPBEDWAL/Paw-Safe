@@ -77,6 +77,7 @@ app.use('/api/users', require('./routes/user.routes'));
 app.use('/api/donations', require('./routes/donation.routes'));
 app.use('/api/lost-found', require('./routes/lostfound.routes'));
 app.use('/api/analytics', require('./routes/analytics.routes'));
+app.use('/api/content', require('./routes/content.routes'));
 
 // Health check
 app.get('/api/health', (req, res) => {

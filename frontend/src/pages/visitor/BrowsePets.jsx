@@ -21,13 +21,30 @@ const PetCard = ({ pet }) => {
         ) : (
           <div className="w-full h-full flex items-center justify-center text-6xl">{speciesEmoji[pet.species] || '🐾'}</div>
         )}
-        <button onClick={(e) => { e.preventDefault(); setLiked(!liked); }}
+        <button onClick={async (e) => { 
+          e.preventDefault(); 
+          if(!liked) {
+            try {
+              await petsAPI.expressInterest(pet.id);
+              toast.success(`Facility notified about your interest in ${pet.name}!`);
+            } catch (err) {
+              toast.error('Failed to notify facility, but marked as favorite.');
+            }
+          }
+          setLiked(!liked); 
+        }}
           className="absolute top-3 right-3 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm hover:scale-110 transition">
           <Heart className={`w-5 h-5 ${liked ? 'fill-red-500 text-red-500' : 'text-gray-400'}`} />
         </button>
         <div className="absolute top-3 left-3 px-3 py-1 bg-[var(--primary)] text-white text-xs font-semibold rounded-full capitalize">{pet.species}</div>
         {pet.vaccination_status === 'complete' && (
-          <div className="absolute bottom-3 left-3 px-2 py-1 bg-green-500 text-white text-xs font-semibold rounded-full">✓ Vaccinated</div>
+          <div className="absolute bottom-3 left-3 px-2.5 py-1 bg-green-600 text-white text-xs font-bold rounded-full shadow-sm flex items-center gap-1">✓ Vaccinated</div>
+        )}
+        {pet.vaccination_status === 'partial' && (
+          <div className="absolute bottom-3 left-3 px-2.5 py-1 bg-amber-500 text-white text-xs font-bold rounded-full shadow-sm flex items-center gap-1">⚠ Partially Vaccinated</div>
+        )}
+        {pet.vaccination_status === 'none' && (
+          <div className="absolute bottom-3 left-3 px-2.5 py-1 bg-red-500 text-white text-xs font-bold rounded-full shadow-sm flex items-center gap-1">✗ Not Vaccinated</div>
         )}
       </div>
       <div className="p-5">
@@ -54,7 +71,7 @@ const PetCard = ({ pet }) => {
 const BrowsePets = () => {
   const [pets, setPets] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({ species: '', gender: '', size: '', search: '', sort: 'newest' });
+  const [filters, setFilters] = useState({ species: '', gender: '', size: '', vaccination_status: '', search: '', sort: 'newest' });
   const [showFilters, setShowFilters] = useState(false);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
 
@@ -65,6 +82,7 @@ const BrowsePets = () => {
       if (filters.species) params.species = filters.species;
       if (filters.gender) params.gender = filters.gender;
       if (filters.size) params.size = filters.size;
+      if (filters.vaccination_status) params.vaccination_status = filters.vaccination_status;
       if (filters.search) params.search = filters.search;
       if (filters.sort) params.sort = filters.sort;
       const res = await petsAPI.getAll(params);
@@ -76,24 +94,24 @@ const BrowsePets = () => {
       setPets([
         { id: 1, name: 'Buddy', species: 'dog', breed: 'Golden Retriever', age_years: 3, age_months: 0, gender: 'male', size: 'large', adoption_fee: 2500, shelter_location: 'Lavasa Animal Shelter', vaccination_status: 'complete', temperament: 'Friendly, Energetic' },
         { id: 2, name: 'Luna', species: 'cat', breed: 'Persian', age_years: 2, age_months: 6, gender: 'female', size: 'medium', adoption_fee: 1500, shelter_location: 'Lavasa Animal Shelter', vaccination_status: 'complete' },
-        { id: 3, name: 'Rocky', species: 'dog', breed: 'German Shepherd', age_years: 4, age_months: 0, gender: 'male', size: 'large', adoption_fee: 3000, shelter_location: 'Pune City Shelter', vaccination_status: 'complete' },
+        { id: 3, name: 'Rocky', species: 'dog', breed: 'German Shepherd', age_years: 4, age_months: 0, gender: 'male', size: 'large', adoption_fee: 3000, shelter_location: 'Lavasa City Shelter', vaccination_status: 'complete' },
         { id: 4, name: 'Whiskers', species: 'cat', breed: 'Tabby', age_years: 1, age_months: 3, gender: 'male', size: 'small', adoption_fee: 800, shelter_location: 'Lavasa Animal Shelter', vaccination_status: 'partial' },
         { id: 5, name: 'Coco', species: 'rabbit', breed: 'Holland Lop', age_years: 1, age_months: 0, gender: 'female', size: 'small', adoption_fee: 1200, shelter_location: 'Lavasa Animal Shelter', vaccination_status: 'complete' },
-        { id: 6, name: 'Sky', species: 'bird', breed: 'Budgerigar', age_years: 0, age_months: 8, gender: 'male', size: 'small', adoption_fee: 500, shelter_location: 'Pune City Shelter', vaccination_status: 'complete' },
+        { id: 6, name: 'Sky', species: 'bird', breed: 'Budgerigar', age_years: 0, age_months: 8, gender: 'male', size: 'small', adoption_fee: 500, shelter_location: 'Lavasa City Shelter', vaccination_status: 'complete' },
       ]);
     } finally { setLoading(false); }
   };
 
   useEffect(() => { fetchPets(); }, []);
-  useEffect(() => { fetchPets(1); }, [filters.species, filters.gender, filters.size, filters.sort]);
+  useEffect(() => { fetchPets(1); }, [filters.species, filters.gender, filters.size, filters.vaccination_status, filters.sort]);
 
   const handleSearch = (e) => {
     e.preventDefault();
     fetchPets(1);
   };
 
-  const clearFilters = () => setFilters({ species: '', gender: '', size: '', search: '', sort: 'newest' });
-  const activeFilterCount = [filters.species, filters.gender, filters.size].filter(Boolean).length;
+  const clearFilters = () => setFilters({ species: '', gender: '', size: '', vaccination_status: '', search: '', sort: 'newest' });
+  const activeFilterCount = [filters.species, filters.gender, filters.size, filters.vaccination_status].filter(Boolean).length;
 
   return (
     <div className="min-h-screen bg-[var(--bg)] pt-24 pb-16">
@@ -119,7 +137,7 @@ const BrowsePets = () => {
           </div>
 
           {showFilters && (
-            <div className="mt-4 pt-4 border-t border-[var(--border)] grid grid-cols-2 sm:grid-cols-4 gap-3 animate-fadeIn">
+            <div className="mt-4 pt-4 border-t border-[var(--border)] grid grid-cols-2 sm:grid-cols-5 gap-3 animate-fadeIn">
               <select value={filters.species} onChange={e => setFilters({...filters, species: e.target.value})}
                 className="py-2.5 px-3 bg-[var(--bg)] rounded-xl text-sm border-none focus:ring-2 focus:ring-[var(--primary)]/20">
                 <option value="">All Species</option>
@@ -134,10 +152,20 @@ const BrowsePets = () => {
                 className="py-2.5 px-3 bg-[var(--bg)] rounded-xl text-sm border-none focus:ring-2 focus:ring-[var(--primary)]/20">
                 <option value="">All Sizes</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option>
               </select>
-              {activeFilterCount > 0 && (
+              <select value={filters.vaccination_status} onChange={e => setFilters({...filters, vaccination_status: e.target.value})}
+                className="py-2.5 px-3 bg-[var(--bg)] rounded-xl text-sm border-none focus:ring-2 focus:ring-[var(--primary)]/20">
+                <option value="">Vaccination Status</option>
+                <option value="none">Not Vaccinated</option>
+                <option value="partial">Partially Vaccinated</option>
+                <option value="complete">Fully Vaccinated</option>
+                <option value="unknown">Unknown</option>
+              </select>
+              {activeFilterCount > 0 ? (
                 <button onClick={clearFilters} className="flex items-center justify-center gap-1 text-sm text-[var(--secondary)] font-medium hover:underline">
                   <X className="w-4 h-4" /> Clear All
                 </button>
+              ) : (
+                <div />
               )}
             </div>
           )}

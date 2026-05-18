@@ -44,9 +44,17 @@ const Footer = () => {
           <div>
             <h4 className="text-white font-semibold text-base mb-5 font-['Playfair_Display']">Resources</h4>
             <ul className="space-y-3">
-              {['Pet Care Tips', 'Volunteer Guide', 'Adoption Process', 'Emergency Help', 'Success Stories'].map(item => (
-                <li key={item}>
-                  <a href="#" className="text-sm hover:text-[var(--accent)] transition-colors duration-200 hover:pl-1">{item}</a>
+              {[
+                { title: 'Pet Care Tips', path: 'pet-care-tips' },
+                { title: 'Volunteer Guide', path: 'volunteer-guide' },
+                { title: 'Adoption Process', path: 'adoption-process' },
+                { title: 'Emergency Help', path: 'emergency-help' },
+                { title: 'Success Stories', path: 'success-stories' }
+              ].map(item => (
+                <li key={item.path}>
+                  <Link to={`/resources/${item.path}`} className="text-sm hover:text-[var(--accent)] transition-colors duration-200 hover:pl-1">
+                    {item.title}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -58,7 +66,7 @@ const Footer = () => {
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-[var(--accent)] mt-0.5 flex-shrink-0" />
-                <span className="text-sm">CHRIST University, Pune Lavasa Campus, Maharashtra</span>
+                <span className="text-sm">CHRIST University, Lavasa Campus, Maharashtra</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-[var(--accent)] flex-shrink-0" />

@@ -6,7 +6,7 @@ const { pool } = require('../config/database');
 const getAllReports = async (req, res, next) => {
   try {
     const { report_type, status, species } = req.query;
-    let query = 'SELECT lf.*, u.name as reporter_user_name FROM lost_found_reports lf LEFT JOIN users u ON lf.reporter_id = u.id WHERE 1=1';
+    let query = 'SELECT lf.*, u.name as reporter_user_name FROM lost_found_reports lf LEFT JOIN users u ON lf.reporter_id = u.id WHERE lf.status != "archived"';
     const params = [];
     if (report_type) { query += ' AND lf.report_type = ?'; params.push(report_type); }
     if (status) { query += ' AND lf.status = ?'; params.push(status); }
@@ -57,4 +57,27 @@ const findMatches = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-module.exports = { getAllReports, getReport, createReport, updateReport, findMatches };
+const deleteReport = async (req, res, next) => {
+  try {
+    const { id: reportId } = req.params;
+    const { userId } = req.user;
+    
+    // Check if report exists and belongs to user
+    const [reports] = await pool.execute('SELECT reporter_id FROM lost_found_reports WHERE id = ?', [reportId]);
+    
+    if (reports.length === 0) {
+      return res.status(404).json({ success: false, error: 'Report not found.' });
+    }
+    
+    if (reports[0].reporter_id !== userId && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, error: 'Unauthorized to delete this report.' });
+    }
+    
+    // Soft delete: keep the details stored but hide it from the active list
+    await pool.execute("UPDATE lost_found_reports SET status = 'archived' WHERE id = ?", [reportId]);
+    
+    res.json({ success: true, message: 'Report deleted successfully (archived).' });
+  } catch (error) { next(error); }
+};
+
+module.exports = { getAllReports, getReport, createReport, updateReport, findMatches, deleteReport };

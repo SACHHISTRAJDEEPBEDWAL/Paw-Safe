@@ -37,4 +37,23 @@ const markAllRead = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-module.exports = { getDashboardStats, getNotifications, markNotificationRead, markAllRead };
+const getPublicStats = async (req, res, next) => {
+  try {
+    const [rescued] = await pool.execute('SELECT COUNT(*) as count FROM pets');
+    const [adoptions] = await pool.execute("SELECT COUNT(*) as count FROM adoption_applications WHERE status = 'approved'");
+    const [volunteers] = await pool.execute("SELECT COUNT(*) as count FROM users WHERE role = 'volunteer'");
+    const [cities] = await pool.execute('SELECT COUNT(DISTINCT shelter_location) as count FROM pets WHERE shelter_location IS NOT NULL');
+    
+    res.json({ 
+      success: true, 
+      data: { 
+        rescued: rescued[0].count,
+        adoptions: adoptions[0].count,
+        volunteers: volunteers[0].count,
+        cities: cities[0].count || 1 
+      } 
+    });
+  } catch (error) { next(error); }
+};
+
+module.exports = { getDashboardStats, getNotifications, markNotificationRead, markAllRead, getPublicStats };

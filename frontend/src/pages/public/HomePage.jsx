@@ -6,11 +6,13 @@ import { Link } from 'react-router-dom';
 import { Heart, Shield, MapPin, Search, ArrowRight, PawPrint, Users, Siren, HandHeart, Star, ChevronRight } from 'lucide-react';
 import { petsAPI } from '../../services/api';
 
-const stats = [
-  { label: 'Animals Rescued', value: '2,500+', icon: Shield },
-  { label: 'Adoptions Completed', value: '1,800+', icon: Heart },
-  { label: 'Active Volunteers', value: '350+', icon: Users },
-  { label: 'Cities Covered', value: '25+', icon: MapPin },
+import { analyticsAPI } from '../../services/api';
+
+const defaultStats = [
+  { label: 'Animals Rescued', value: '0', key: 'rescued', icon: Shield },
+  { label: 'Adoptions Completed', value: '0', key: 'adoptions', icon: Heart },
+  { label: 'Active Volunteers', value: '0', key: 'volunteers', icon: Users },
+  { label: 'Cities Covered', value: '0', key: 'cities', icon: MapPin },
 ];
 
 const features = [
@@ -52,6 +54,7 @@ const FeaturedPetCard = ({ pet }) => (
 const HomePage = () => {
   const [currentStory, setCurrentStory] = useState(0);
   const [featuredPets, setFeaturedPets] = useState([]);
+  const [liveStats, setLiveStats] = useState({ rescued: 0, adoptions: 0, volunteers: 0, cities: 0 });
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentStory(prev => (prev + 1) % successStories.length), 5000);
@@ -72,6 +75,20 @@ const HomePage = () => {
     fetchPets();
   }, []);
 
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await analyticsAPI.getPublicStats();
+        if (res.data?.success) {
+          setLiveStats(res.data.data);
+        }
+      } catch (err) {
+        console.error('Failed to fetch stats:', err);
+      }
+    };
+    fetchStats();
+  }, []);
+
   return (
     <div className="min-h-screen">
       {/* ========== HERO SECTION ========== */}
@@ -89,7 +106,7 @@ const HomePage = () => {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white/80 text-sm mb-8 animate-fadeInUp">
               <PawPrint className="w-4 h-4 text-[var(--accent)]" />
-              <span>Pune&apos;s Leading Animal Rescue Platform</span>
+              <span>Lavasa&apos;s Leading Animal Rescue Platform</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-white leading-tight mb-6 animate-fadeInUp stagger-1 font-['Playfair_Display']">
@@ -101,7 +118,7 @@ const HomePage = () => {
             </h1>
 
             <p className="text-lg lg:text-xl text-white/70 mb-10 max-w-xl animate-fadeInUp stagger-2 leading-relaxed">
-              Report rescues, adopt companions, volunteer for missions, and donate to support animal welfare across Pune and Lavasa.
+              Report rescues, adopt companions, volunteer for missions, and donate to support animal welfare across Lavasa and surrounding areas.
             </p>
 
             <div className="flex flex-wrap gap-4 animate-fadeInUp stagger-3">
@@ -127,10 +144,12 @@ const HomePage = () => {
       <section className="relative -mt-1 bg-[var(--bg)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 -mt-12">
-            {stats.map((stat, i) => (
+            {defaultStats.map((stat, i) => (
               <div key={i} className={`bg-white rounded-2xl p-6 shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-1 text-center animate-fadeInUp stagger-${i+1}`}>
                 <stat.icon className="w-8 h-8 mx-auto mb-3 text-[var(--primary)]" />
-                <p className="text-2xl lg:text-3xl font-bold text-[var(--text)] font-['Playfair_Display']">{stat.value}</p>
+                <p className="text-2xl lg:text-3xl font-bold text-[var(--text)] font-['Playfair_Display']">
+                  {liveStats[stat.key] !== undefined ? liveStats[stat.key].toLocaleString() + (liveStats[stat.key] > 0 && stat.key !== 'cities' ? '+' : '') : 'Loading...'}
+                </p>
                 <p className="text-sm text-[var(--text-light)] mt-1">{stat.label}</p>
               </div>
             ))}

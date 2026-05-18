@@ -27,6 +27,7 @@ const RegisterPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name || !form.email || !form.password) return toast.error('Please fill all required fields');
+    if (form.phone && !/^\d{10}$/.test(form.phone.replace(/\D/g, ''))) return toast.error('Please enter a valid 10-digit phone number');
     if (form.password !== form.confirmPassword) return toast.error('Passwords do not match');
     if (form.password.length < 8) return toast.error('Password must be at least 8 characters');
     if (!agreed) return toast.error('Please agree to the terms');

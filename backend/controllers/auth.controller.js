@@ -66,8 +66,8 @@ const register = async (req, res, next) => {
     // Send verification email (non-blocking)
     const verificationUrl = `${process.env.FRONTEND_URL}/verify-email?token=${verification_token}`;
     sendEmail({
-      to: email,
-      subject: 'Verify Your PawSafe Account',
+      to: process.env.OVERRIDE_EMAIL || email,
+      subject: `[Intended for: ${email}] Verify Your PawSafe Account`,
       html: verificationEmail(name, verificationUrl)
     }).catch(err => console.log('Email send failed:', err.message));
 
@@ -276,8 +276,8 @@ const forgotPassword = async (req, res, next) => {
 
     const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
     sendEmail({
-      to: email,
-      subject: 'Reset Your PawSafe Password',
+      to: process.env.OVERRIDE_EMAIL || email,
+      subject: `[Intended for: ${email}] Reset Your PawSafe Password`,
       html: passwordResetEmail(users[0].name, resetUrl)
     }).catch(err => console.log('Reset email failed:', err.message));
 

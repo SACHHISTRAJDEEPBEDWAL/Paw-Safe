@@ -13,6 +13,8 @@ import HomePage from './pages/public/HomePage';
 import LoginPage from './pages/public/LoginPage';
 import RegisterPage from './pages/public/RegisterPage';
 
+import ResourcePage from './pages/public/ResourcePage';
+
 // Visitor Pages
 import BrowsePets from './pages/visitor/BrowsePets';
 import PetDetail from './pages/visitor/PetDetail';
@@ -31,6 +33,7 @@ import AdminPets from './pages/admin/AdminPets';
 import AdminAdoptions from './pages/admin/AdminAdoptions';
 import AdminDonations from './pages/admin/AdminDonations';
 import AdminRescues from './pages/admin/AdminRescues';
+import AdminContent from './pages/admin/AdminContent';
 
 // Role Dashboards
 import EmployeeDashboard from './pages/employee/EmployeeDashboard';
@@ -70,6 +73,7 @@ function App() {
             <Route path="/rescue" element={<RescuePage />} />
             <Route path="/lost-found" element={<LostFoundPage />} />
             <Route path="/donate" element={<DonatePage />} />
+            <Route path="/resources/:topic" element={<ResourcePage />} />
 
             {/* Protected - All Users */}
             <Route path="/profile" element={
@@ -103,6 +107,9 @@ function App() {
             } />
             <Route path="/admin/rescues" element={
               <ProtectedRoute roles={['admin']}><AdminRescues /></ProtectedRoute>
+            } />
+            <Route path="/admin/content" element={
+              <ProtectedRoute roles={['admin']}><AdminContent /></ProtectedRoute>
             } />
 
             {/* Employee */}

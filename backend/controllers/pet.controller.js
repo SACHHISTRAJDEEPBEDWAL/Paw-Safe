@@ -6,13 +6,14 @@ const { pool } = require('../config/database');
 
 const getAllPets = async (req, res, next) => {
   try {
-    const { species, status, gender, size, search, sort, page = 1, limit = 12 } = req.query;
+    const { species, status, gender, size, search, sort, page = 1, limit = 12, vaccination_status } = req.query;
     let query = `SELECT p.*, (SELECT image_url FROM pet_images WHERE pet_id = p.id AND is_primary = TRUE LIMIT 1) as primary_image, u.name as created_by_name FROM pets p LEFT JOIN users u ON p.created_by = u.id WHERE 1=1`;
     const params = [];
     if (species) { query += ' AND p.species = ?'; params.push(species); }
     if (status) { query += ' AND p.status = ?'; params.push(status); } else { query += " AND p.status = 'available'"; }
     if (gender) { query += ' AND p.gender = ?'; params.push(gender); }
     if (size) { query += ' AND p.size = ?'; params.push(size); }
+    if (vaccination_status) { query += ' AND p.vaccination_status = ?'; params.push(vaccination_status); }
     if (search) { query += ' AND (p.name LIKE ? OR p.breed LIKE ?)'; const s = `%${search}%`; params.push(s, s); }
 
     const countQuery = query.replace(/SELECT p\.\*.*FROM/, 'SELECT COUNT(*) as total FROM');
@@ -115,4 +116,32 @@ const addMedicalRecord = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-module.exports = { getAllPets, getPet, createPet, updatePet, deletePet, uploadPetImages, getPetMedicalRecords, addMedicalRecord };
+const { sendEmail } = require('../config/email');
+
+const expressInterest = async (req, res, next) => {
+  try {
+    const [petResult] = await pool.execute('SELECT * FROM pets WHERE id = ?', [req.params.id]);
+    if (petResult.length === 0) return res.status(404).json({ success: false, error: 'Pet not found' });
+    
+    const pet = petResult[0];
+    const userEmail = req.user ? req.user.email : 'A visitor';
+    
+    // As per user request, send ALL emails to sachhist.bedwal@bca.christuniversity.in
+    const targetEmail = 'sachhist.bedwal@bca.christuniversity.in';
+    await sendEmail({
+      to: process.env.OVERRIDE_EMAIL || targetEmail,
+      subject: `[Intended for: ${targetEmail}] Someone is interested in adopting ${pet.name}!`,
+      html: `
+        <h2>Interest in Pet Adoption</h2>
+        <p><strong>Pet Name:</strong> ${pet.name}</p>
+        <p><strong>Species:</strong> ${pet.species}</p>
+        <p><strong>User Email:</strong> ${userEmail}</p>
+        <p>They clicked the heart button on the website!</p>
+      `
+    });
+    
+    res.json({ success: true, message: 'Interest registered and facility notified!' });
+  } catch (error) { next(error); }
+};
+
+module.exports = { getAllPets, getPet, createPet, updatePet, deletePet, uploadPetImages, getPetMedicalRecords, addMedicalRecord, expressInterest };

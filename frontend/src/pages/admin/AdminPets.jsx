@@ -7,7 +7,7 @@ import { Plus, Edit, Trash2, Search, X, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const speciesEmoji = { dog: '🐕', cat: '🐱', bird: '🐦', rabbit: '🐰', other: '🐾' };
-const emptyPet = { name: '', species: 'dog', breed: '', age_years: '', age_months: '', gender: 'male', size: 'medium', color: '', weight: '', adoption_fee: '', description: '', shelter_location: 'Lavasa Animal Shelter', vaccination_status: 'none', temperament: '' };
+const emptyPet = { name: '', species: 'dog', breed: '', age_years: '', age_months: '', gender: 'male', size: 'medium', color: '', weight: '', adoption_fee: '', description: '', shelter_location: 'Lavasa Animal Shelter', vaccination_status: 'none', spayed_neutered: 0, temperament: '' };
 
 const AdminPets = () => {
   const [pets, setPets] = useState([]);
@@ -27,9 +27,9 @@ const AdminPets = () => {
       setPets(res.data.data.pets);
     } catch {
       setPets([
-        { id: 1, name: 'Buddy', species: 'dog', breed: 'Golden Retriever', gender: 'male', adoption_status: 'available', adoption_fee: 2500, shelter_location: 'Lavasa Animal Shelter' },
-        { id: 2, name: 'Luna', species: 'cat', breed: 'Persian', gender: 'female', adoption_status: 'available', adoption_fee: 1500, shelter_location: 'Lavasa Animal Shelter' },
-        { id: 3, name: 'Rocky', species: 'dog', breed: 'German Shepherd', gender: 'male', adoption_status: 'available', adoption_fee: 3000, shelter_location: 'Pune City Shelter' },
+        { id: 1, name: 'Buddy', species: 'dog', breed: 'Golden Retriever', gender: 'male', adoption_status: 'available', adoption_fee: 2500, shelter_location: 'Lavasa Animal Shelter', vaccination_status: 'complete', spayed_neutered: 1 },
+        { id: 2, name: 'Luna', species: 'cat', breed: 'Persian', gender: 'female', adoption_status: 'available', adoption_fee: 1500, shelter_location: 'Lavasa Animal Shelter', vaccination_status: 'complete', spayed_neutered: 1 },
+        { id: 3, name: 'Rocky', species: 'dog', breed: 'German Shepherd', gender: 'male', adoption_status: 'available', adoption_fee: 3000, shelter_location: 'Lavasa City Shelter', vaccination_status: 'complete', spayed_neutered: 1 },
       ]);
     } finally { setLoading(false); }
   };
@@ -44,7 +44,7 @@ const AdminPets = () => {
         setPets(prev => prev.map(p => p.id === editId ? { ...p, ...form } : p));
       } else {
         const fd = new FormData();
-        Object.entries(form).forEach(([k, v]) => { if (v) fd.append(k, v); });
+        Object.entries(form).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') fd.append(k, v); });
         if (imageFile) fd.append('images', imageFile);
         await petsAPI.create(fd);
         setPets(prev => [...prev, { id: Date.now(), ...form, adoption_status: 'available' }]);
@@ -60,7 +60,23 @@ const AdminPets = () => {
   };
 
   const handleEdit = (pet) => {
-    setForm({ name: pet.name||'', species: pet.species||'dog', breed: pet.breed||'', age_years: pet.age_years||'', age_months: pet.age_months||'', gender: pet.gender||'male', size: pet.size||'medium', color: pet.color||'', weight: pet.weight||'', adoption_fee: pet.adoption_fee||'', description: pet.description||'', shelter_location: pet.shelter_location||'', vaccination_status: pet.vaccination_status||'none', temperament: pet.temperament||'' });
+    setForm({ 
+      name: pet.name||'', 
+      species: pet.species||'dog', 
+      breed: pet.breed||'', 
+      age_years: pet.age_years||'', 
+      age_months: pet.age_months||'', 
+      gender: pet.gender||'male', 
+      size: pet.size||'medium', 
+      color: pet.color||'', 
+      weight: pet.weight||'', 
+      adoption_fee: pet.adoption_fee||'', 
+      description: pet.description||'', 
+      shelter_location: pet.shelter_location||'', 
+      vaccination_status: pet.vaccination_status||'none', 
+      spayed_neutered: pet.spayed_neutered !== undefined ? pet.spayed_neutered : 0,
+      temperament: pet.temperament||'' 
+    });
     setEditId(pet.id); setShowForm(true);
   };
 
@@ -136,6 +152,24 @@ const AdminPets = () => {
                 <div><label className="block text-sm font-medium mb-1">Age (Years)</label><input type="number" value={form.age_years} onChange={e => update('age_years', e.target.value)} className="w-full py-2.5 px-3 bg-[var(--bg)] rounded-xl text-sm focus:outline-none" /></div>
                 <div><label className="block text-sm font-medium mb-1">Weight (kg)</label><input type="number" value={form.weight} onChange={e => update('weight', e.target.value)} className="w-full py-2.5 px-3 bg-[var(--bg)] rounded-xl text-sm focus:outline-none" /></div>
                 <div><label className="block text-sm font-medium mb-1">Fee (₹)</label><input type="number" value={form.adoption_fee} onChange={e => update('adoption_fee', e.target.value)} className="w-full py-2.5 px-3 bg-[var(--bg)] rounded-xl text-sm focus:outline-none" /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Vaccination Status</label>
+                  <select value={form.vaccination_status} onChange={e => update('vaccination_status', e.target.value)} className="w-full py-2.5 px-3 bg-[var(--bg)] rounded-xl text-sm focus:outline-none">
+                    <option value="none">Not Vaccinated</option>
+                    <option value="partial">Partially Vaccinated</option>
+                    <option value="complete">Fully Vaccinated</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Spayed / Neutered</label>
+                  <select value={form.spayed_neutered} onChange={e => update('spayed_neutered', parseInt(e.target.value))} className="w-full py-2.5 px-3 bg-[var(--bg)] rounded-xl text-sm focus:outline-none">
+                    <option value={0}>No</option>
+                    <option value={1}>Yes</option>
+                  </select>
+                </div>
               </div>
               <div><label className="block text-sm font-medium mb-1">Description</label><textarea value={form.description} onChange={e => update('description', e.target.value)} rows={3} className="w-full py-2.5 px-3 bg-[var(--bg)] rounded-xl text-sm focus:outline-none resize-none" /></div>
               <div><label className="block text-sm font-medium mb-1">Pet Image</label><input type="file" accept="image/*" onChange={e => setImageFile(e.target.files[0])} className="w-full py-2.5 px-3 bg-[var(--bg)] rounded-xl text-sm" /></div>

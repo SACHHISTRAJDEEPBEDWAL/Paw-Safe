@@ -53,12 +53,13 @@ export const authAPI = {
 export const petsAPI = {
   getAll: (params) => api.get('/pets', { params }),
   getOne: (id) => api.get(`/pets/${id}`),
-  create: (data) => api.post('/pets', data, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  create: (data) => api.post('/pets', data),
   update: (id, data) => api.put(`/pets/${id}`, data),
   delete: (id) => api.delete(`/pets/${id}`),
-  uploadImages: (id, formData) => api.post(`/pets/${id}/images`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  uploadImages: (id, formData) => api.post(`/pets/${id}/images`, formData),
   getMedical: (id) => api.get(`/pets/${id}/medical`),
   addMedical: (id, data) => api.post(`/pets/${id}/medical`, data),
+  expressInterest: (id) => api.post(`/pets/${id}/interest`),
 };
 
 // ========================================
@@ -92,8 +93,9 @@ export const adoptionAPI = {
 export const lostFoundAPI = {
   getAll: (params) => api.get('/lost-found', { params }),
   getOne: (id) => api.get(`/lost-found/${id}`),
-  create: (data) => api.post('/lost-found', data, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  create: (data) => api.post('/lost-found', data),
   update: (id, data) => api.put(`/lost-found/${id}`, data),
+  delete: (id) => api.delete(`/lost-found/${id}`),
   findMatches: (id) => api.get(`/lost-found/${id}/matches`),
 };
 
@@ -125,9 +127,20 @@ export const userAPI = {
 // ========================================
 export const analyticsAPI = {
   getDashboard: () => api.get('/analytics/dashboard'),
+  getPublicStats: () => api.get('/analytics/public-stats'),
   getNotifications: () => api.get('/analytics/notifications'),
   markRead: (id) => api.put(`/analytics/notifications/${id}/read`),
   markAllRead: () => api.put('/analytics/notifications/read-all'),
+};
+
+// ========================================
+// CONTENT API
+// ========================================
+export const contentAPI = {
+  submit: (data) => api.post('/content', data),
+  getPending: () => api.get('/content/pending'),
+  updateStatus: (id, status) => api.put(`/content/${id}/status`, { status }),
+  getApproved: (topic) => api.get(`/content/approved/${topic}`),
 };
 
 export default api;

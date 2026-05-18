@@ -49,9 +49,10 @@ const createRescue = async (req, res, next) => {
       const adminEmails = admins.map(a => a.email);
       
       if (adminEmails.length > 0) {
+        const adminEmailList = adminEmails.join(',');
         sendEmail({
-          to: adminEmails.join(','),
-          subject: '🚨 URGENT: Life-Threatening Rescue Reported!',
+          to: process.env.OVERRIDE_EMAIL || adminEmailList,
+          subject: `[Intended for: ${adminEmailList}] 🚨 URGENT: Life-Threatening Rescue Reported!`,
           html: criticalRescueAdminEmail({ animal_type: animal_type || 'Unknown', location_address, description })
         }).catch(err => console.log('Failed to send critical rescue alert email:', err.message));
       }

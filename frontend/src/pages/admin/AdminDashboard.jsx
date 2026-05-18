@@ -79,6 +79,7 @@ const AdminDashboard = () => {
     { to: '/admin/rescues', icon: Shield, label: 'Rescue Management', desc: 'View and assign rescues' },
     { to: '/admin/adoptions', icon: FileText, label: 'Adoption Review', desc: 'Review applications' },
     { to: '/admin/donations', icon: DollarSign, label: 'Donations', desc: 'View donation reports' },
+    { to: '/admin/content', icon: FileText, label: 'Content Approvals', desc: 'Review user submissions' },
     { to: '/admin/activity', icon: Activity, label: 'Activity Log', desc: 'Audit trail' },
   ];
 
