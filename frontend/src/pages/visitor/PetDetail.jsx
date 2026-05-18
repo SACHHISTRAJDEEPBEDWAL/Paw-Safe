@@ -101,8 +101,8 @@ const PetDetail = () => {
           {/* Left - Image */}
           <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-[var(--border-light)]">
             <div className="h-80 lg:h-[480px] bg-[var(--primary-50)] flex items-center justify-center">
-              {pet.primary_image ? (
-                <img src={pet.primary_image} alt={pet.name} className="w-full h-full object-cover" />
+              {pet.images?.[0]?.image_url || pet.primary_image ? (
+                <img src={pet.images?.[0]?.image_url || pet.primary_image} alt={pet.name} className="w-full h-full object-cover" />
               ) : (
                 <div className="text-center">
                   <div className="text-9xl mb-4">{speciesEmoji[pet.species] || '🐾'}</div>

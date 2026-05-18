@@ -41,6 +41,18 @@ const seed = async () => {
       ('Simba', 'cat', 'Maine Coon', 3, 0, 'male', 'large', 'Ginger', 'Majestic Maine Coon. Gets along with other pets.', 'Friendly, Majestic', 'complete', TRUE, 'available', 2500.00, 'Pune City Shelter', '2026-01-25', 2)`);
     console.log('✅ Pets seeded');
 
+    // Pet Images (Pinterest/Unsplash aesthetic)
+    await pool.execute(`INSERT INTO pet_images (pet_id, image_url, is_primary) VALUES
+      (1, 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&q=80&w=800', TRUE),
+      (2, 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&q=80&w=800', TRUE),
+      (3, 'https://images.pexels.com/photos/333083/pexels-photo-333083.jpeg?auto=compress&cs=tinysrgb&w=800', TRUE),
+      (4, 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&q=80&w=800', TRUE),
+      (5, 'https://images.pexels.com/photos/326012/pexels-photo-326012.jpeg?auto=compress&cs=tinysrgb&w=800', TRUE),
+      (6, 'https://images.pexels.com/photos/1661179/pexels-photo-1661179.jpeg?auto=compress&cs=tinysrgb&w=800', TRUE),
+      (7, 'https://images.unsplash.com/photo-1596492784531-6e6eb5ea9993?auto=format&fit=crop&q=80&w=800', TRUE),
+      (8, 'https://images.unsplash.com/photo-1533738363-b7f9aef128ce?auto=format&fit=crop&q=80&w=800', TRUE)`);
+    console.log('✅ Pet images seeded');
+
     // Volunteer availability
     await pool.execute(`INSERT INTO volunteer_availability (volunteer_id, is_available, available_from, available_until, max_rescues_per_day, service_radius_km, has_vehicle, total_rescues, rating) VALUES (3, TRUE, '08:00:00', '20:00:00', 3, 15, TRUE, 12, 4.80), (5, TRUE, '10:00:00', '18:00:00', 2, 10, FALSE, 5, 4.50)`);
 

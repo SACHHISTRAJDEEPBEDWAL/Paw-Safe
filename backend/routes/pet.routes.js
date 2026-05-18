@@ -8,8 +8,7 @@ const { authMiddleware } = require('../middleware/auth.middleware');
 const { authorize } = require('../middleware/authorize.middleware');
 const multer = require('multer');
 
-// Local upload fallback
-const upload = multer({ dest: 'uploads/pets/', limits: { fileSize: 5*1024*1024 }, fileFilter: (req, file, cb) => { ['image/jpeg','image/png','image/webp'].includes(file.mimetype) ? cb(null, true) : cb(new Error('Invalid file type')); } });
+const { uploadPetImages: upload } = require('../config/cloudinary');
 
 router.get('/', getAllPets);
 router.get('/:id', getPet);

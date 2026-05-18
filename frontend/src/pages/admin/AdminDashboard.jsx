@@ -3,6 +3,7 @@
 // ========================================
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { io } from 'socket.io-client';
 import { useAuth } from '../../context/AuthContext';
 import { analyticsAPI } from '../../services/api';
 import { Users, PawPrint, Shield, Heart, DollarSign, AlertTriangle, TrendingUp, FileText, Settings, Activity } from 'lucide-react';
@@ -31,6 +32,36 @@ const AdminDashboard = () => {
       } finally { setLoading(false); }
     };
     fetchStats();
+
+    // Socket.IO Real-Time Updates
+    const socket = io(import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000');
+    
+    socket.on('new_donation', (data) => {
+      setStats(prev => {
+        if (!prev) return prev;
+        toast.success(`New donation received: ₹${data.amount}!`);
+        return { ...prev, totalDonations: prev.totalDonations + data.amount };
+      });
+    });
+
+    socket.on('new_rescue', (data) => {
+      setStats(prev => {
+        if (!prev) return prev;
+        if (data.priority === 'critical') toast.error(`CRITICAL RESCUE REPORTED: ${data.animal_type}`);
+        else toast.success(`New Rescue Reported: ${data.animal_type}`);
+        return { 
+          ...prev, 
+          rescues: { ...prev.rescues, reported: (prev.rescues.reported || 0) + 1 } 
+        };
+      });
+    });
+
+    socket.on('rescue_updated', (data) => {
+      // Re-fetch full stats to ensure accurate counts on status changes
+      fetchStats();
+    });
+
+    return () => socket.disconnect();
   }, []);
 
   const statCards = stats ? [

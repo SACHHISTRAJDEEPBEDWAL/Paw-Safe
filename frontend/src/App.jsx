@@ -17,6 +17,8 @@ import RegisterPage from './pages/public/RegisterPage';
 import BrowsePets from './pages/visitor/BrowsePets';
 import PetDetail from './pages/visitor/PetDetail';
 import VisitorDashboard from './pages/visitor/VisitorDashboard';
+import VisitorDonations from './pages/visitor/VisitorDonations';
+import VisitorApplications from './pages/visitor/VisitorApplications';
 import DonatePage from './pages/visitor/DonatePage';
 import RescuePage from './pages/visitor/RescuePage';
 import LostFoundPage from './pages/visitor/LostFoundPage';
@@ -27,10 +29,15 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminPets from './pages/admin/AdminPets';
 import AdminAdoptions from './pages/admin/AdminAdoptions';
+import AdminDonations from './pages/admin/AdminDonations';
+import AdminRescues from './pages/admin/AdminRescues';
 
 // Role Dashboards
 import EmployeeDashboard from './pages/employee/EmployeeDashboard';
 import VolunteerDashboard from './pages/volunteer/VolunteerDashboard';
+import VolunteerMap from './pages/volunteer/VolunteerMap';
+import VolunteerHistory from './pages/volunteer/VolunteerHistory';
+import VolunteerLeaderboard from './pages/volunteer/VolunteerLeaderboard';
 
 const Layout = ({ children }) => {
   const location = useLocation();
@@ -71,6 +78,12 @@ function App() {
             <Route path="/dashboard" element={
               <ProtectedRoute><VisitorDashboard /></ProtectedRoute>
             } />
+            <Route path="/dashboard/donations" element={
+              <ProtectedRoute><VisitorDonations /></ProtectedRoute>
+            } />
+            <Route path="/dashboard/applications" element={
+              <ProtectedRoute><VisitorApplications /></ProtectedRoute>
+            } />
 
             {/* Admin */}
             <Route path="/admin" element={
@@ -85,6 +98,12 @@ function App() {
             <Route path="/admin/adoptions" element={
               <ProtectedRoute roles={['admin', 'employee']}><AdminAdoptions /></ProtectedRoute>
             } />
+            <Route path="/admin/donations" element={
+              <ProtectedRoute roles={['admin']}><AdminDonations /></ProtectedRoute>
+            } />
+            <Route path="/admin/rescues" element={
+              <ProtectedRoute roles={['admin']}><AdminRescues /></ProtectedRoute>
+            } />
 
             {/* Employee */}
             <Route path="/employee" element={
@@ -94,6 +113,15 @@ function App() {
             {/* Volunteer */}
             <Route path="/volunteer-dash" element={
               <ProtectedRoute roles={['admin', 'volunteer']}><VolunteerDashboard /></ProtectedRoute>
+            } />
+            <Route path="/volunteer-dash/map" element={
+              <ProtectedRoute roles={['admin', 'volunteer']}><VolunteerMap /></ProtectedRoute>
+            } />
+            <Route path="/volunteer-dash/history" element={
+              <ProtectedRoute roles={['admin', 'volunteer']}><VolunteerHistory /></ProtectedRoute>
+            } />
+            <Route path="/volunteer-dash/leaderboard" element={
+              <ProtectedRoute roles={['admin', 'volunteer']}><VolunteerLeaderboard /></ProtectedRoute>
             } />
 
             {/* 404 */}

@@ -96,11 +96,12 @@ const VolunteerDashboard = () => {
         )}
 
         {/* Quick Links */}
-        <div className="grid sm:grid-cols-3 gap-4 mt-10">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
           {[
             { to: '/volunteer-dash/map', icon: MapPin, label: 'Rescue Map', desc: 'View nearby rescues' },
             { to: '/volunteer-dash/history', icon: CheckCircle, label: 'Rescue History', desc: 'Past completed missions' },
             { to: '/volunteer-dash/leaderboard', icon: Star, label: 'Leaderboard', desc: 'Top volunteers' },
+            { to: '/dashboard/donations', icon: Shield, label: 'My Donations', desc: 'View donation history' },
           ].map((link, i) => (
             <Link key={i} to={link.to} className="group bg-white rounded-2xl p-5 shadow-sm hover:shadow-md transition-all hover:-translate-y-1 border border-[var(--border-light)] flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-[var(--primary-50)] flex items-center justify-center">

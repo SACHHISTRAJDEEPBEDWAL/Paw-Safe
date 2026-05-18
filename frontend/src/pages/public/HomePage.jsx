@@ -4,6 +4,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Shield, MapPin, Search, ArrowRight, PawPrint, Users, Siren, HandHeart, Star, ChevronRight } from 'lucide-react';
+import { petsAPI } from '../../services/api';
 
 const stats = [
   { label: 'Animals Rescued', value: '2,500+', icon: Shield },
@@ -20,17 +21,55 @@ const features = [
 ];
 
 const successStories = [
-  { name: 'Buddy', species: 'Golden Retriever', story: 'Rescued from a construction site with an injured leg. After 3 months of care, Buddy found his forever home with the Sharma family.', emoji: '🐕' },
-  { name: 'Luna', species: 'Persian Cat', story: 'Abandoned in a cardboard box during monsoon season. Luna was nursed back to health and now lives happily in her new home.', emoji: '🐱' },
-  { name: 'Rocky', species: 'German Shepherd', story: 'A former street dog who was trained and rehabilitated. Rocky now works as a therapy dog visiting hospitals.', emoji: '🐕‍🦺' },
+  { name: 'Buddy', species: 'Golden Retriever', story: 'Rescued from a construction site with an injured leg. After 3 months of care, Buddy found his forever home with the Sharma family.', image: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&q=80&w=800' },
+  { name: 'Luna', species: 'Persian Cat', story: 'Abandoned in a cardboard box during monsoon season. Luna was nursed back to health and now lives happily in her new home.', image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&q=80&w=800' },
+  { name: 'Rocky', species: 'German Shepherd', story: 'A former street dog who was trained and rehabilitated. Rocky now works as a therapy dog visiting hospitals.', image: 'https://images.pexels.com/photos/333083/pexels-photo-333083.jpeg?auto=compress&cs=tinysrgb&w=800' },
 ];
+
+const FeaturedPetCard = ({ pet }) => (
+  <div className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border border-[var(--border-light)] text-left">
+    <div className="relative h-56 bg-[var(--primary-50)] overflow-hidden">
+      {pet.primary_image ? (
+        <img src={pet.primary_image} alt={pet.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center text-4xl">🐾</div>
+      )}
+      <div className="absolute top-3 left-3 px-3 py-1 bg-[var(--primary)] text-white text-xs font-semibold rounded-full capitalize">{pet.species}</div>
+    </div>
+    <div className="p-5">
+      <div className="flex items-start justify-between mb-1">
+        <h3 className="text-lg font-bold font-['Playfair_Display'] text-[var(--text)]">{pet.name}</h3>
+        <span className="text-[var(--primary)] font-bold text-sm">₹{pet.adoption_fee}</span>
+      </div>
+      <p className="text-sm text-[var(--text-light)] mb-3">{pet.breed || 'Mixed Breed'}</p>
+      <Link to={`/pets/${pet.id}`} className="block w-full py-2 text-center bg-[var(--primary-50)] text-[var(--primary)] rounded-xl font-medium text-sm hover:bg-[var(--primary)] hover:text-white transition">
+        Meet {pet.name}
+      </Link>
+    </div>
+  </div>
+);
 
 const HomePage = () => {
   const [currentStory, setCurrentStory] = useState(0);
+  const [featuredPets, setFeaturedPets] = useState([]);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentStory(prev => (prev + 1) % successStories.length), 5000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const fetchPets = async () => {
+      try {
+        const res = await petsAPI.getAll({ limit: 4 });
+        if (res.data?.data?.pets) {
+          setFeaturedPets(res.data.data.pets.slice(0, 4));
+        }
+      } catch (err) {
+        console.error('Failed to fetch featured pets:', err);
+      }
+    };
+    fetchPets();
   }, []);
 
   return (
@@ -133,16 +172,20 @@ const HomePage = () => {
           <div className="max-w-4xl mx-auto">
             <div className="bg-[var(--bg)] rounded-3xl p-8 lg:p-12 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-40 h-40 bg-[var(--primary)]/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
-              <div className="relative">
-                <div className="text-6xl mb-6">{successStories[currentStory].emoji}</div>
-                <h3 className="text-2xl font-bold font-['Playfair_Display'] mb-2">{successStories[currentStory].name}</h3>
-                <p className="text-[var(--primary)] font-medium text-sm mb-4">{successStories[currentStory].species}</p>
-                <p className="text-[var(--text-light)] text-lg leading-relaxed">{successStories[currentStory].story}</p>
-                <div className="flex gap-2 mt-8">
-                  {successStories.map((_, i) => (
-                    <button key={i} onClick={() => setCurrentStory(i)}
-                      className={`w-3 h-3 rounded-full transition-all duration-300 ${i === currentStory ? 'bg-[var(--primary)] w-8' : 'bg-[var(--primary)]/20'}`} />
-                  ))}
+              <div className="relative flex flex-col md:flex-row gap-8 items-center text-left">
+                <div className="w-full md:w-1/3 aspect-square rounded-2xl overflow-hidden shadow-md">
+                  <img src={successStories[currentStory].image} alt={successStories[currentStory].name} className="w-full h-full object-cover" />
+                </div>
+                <div className="w-full md:w-2/3">
+                  <h3 className="text-3xl font-bold font-['Playfair_Display'] mb-2">{successStories[currentStory].name}</h3>
+                  <p className="text-[var(--primary)] font-medium text-sm mb-4 uppercase tracking-wider">{successStories[currentStory].species}</p>
+                  <p className="text-[var(--text-light)] text-lg lg:text-xl leading-relaxed italic">&quot;{successStories[currentStory].story}&quot;</p>
+                  <div className="flex gap-2 mt-8">
+                    {successStories.map((_, i) => (
+                      <button key={i} onClick={() => setCurrentStory(i)}
+                        className={`w-3 h-3 rounded-full transition-all duration-300 ${i === currentStory ? 'bg-[var(--primary)] w-8' : 'bg-[var(--primary)]/20'}`} />
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>

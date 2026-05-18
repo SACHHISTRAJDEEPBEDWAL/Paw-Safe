@@ -102,6 +102,8 @@ export const lostFoundAPI = {
 // ========================================
 export const donationAPI = {
   create: (data) => api.post('/donations', data),
+  createRazorpayOrder: (amount) => api.post('/donations/razorpay/order', { amount }),
+  verifyRazorpayPayment: (data) => api.post('/donations/razorpay/verify', data),
   getAll: () => api.get('/donations'),
   getMine: () => api.get('/donations/my'),
   getStats: () => api.get('/donations/stats'),

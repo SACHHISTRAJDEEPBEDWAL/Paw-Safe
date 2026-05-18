@@ -2,6 +2,8 @@
 // RESCUE CONTROLLER
 // ========================================
 const { pool } = require('../config/database');
+const { sendEmail } = require('../config/email');
+const { criticalRescueAdminEmail } = require('../utils/emailTemplates');
 
 const getAllRescues = async (req, res, next) => {
   try {
@@ -40,6 +42,27 @@ const createRescue = async (req, res, next) => {
       const imageUrls = req.files.map(f => f.path || `/uploads/rescues/${f.filename}`);
       await pool.execute('UPDATE rescue_requests SET rescue_images = ? WHERE id = ?', [JSON.stringify(imageUrls), result.insertId]);
     }
+    
+    // If it's a life-threatening / critical rescue, notify the admin
+    if (priority === 'critical') {
+      const [admins] = await pool.execute("SELECT email FROM users WHERE role = 'admin'");
+      const adminEmails = admins.map(a => a.email);
+      
+      if (adminEmails.length > 0) {
+        sendEmail({
+          to: adminEmails.join(','),
+          subject: '🚨 URGENT: Life-Threatening Rescue Reported!',
+          html: criticalRescueAdminEmail({ animal_type: animal_type || 'Unknown', location_address, description })
+        }).catch(err => console.log('Failed to send critical rescue alert email:', err.message));
+      }
+    }
+
+    // Emit real-time event for admins
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('new_rescue', { id: result.insertId, animal_type, priority, status: 'reported' });
+    }
+
     res.status(201).json({ success: true, message: 'Rescue request submitted!', data: { id: result.insertId } });
   } catch (error) { next(error); }
 };
@@ -55,6 +78,12 @@ const updateRescue = async (req, res, next) => {
     values.push(req.params.id);
     await pool.execute(`UPDATE rescue_requests SET ${fields.join(', ')} WHERE id = ?`, values);
     const [updated] = await pool.execute('SELECT * FROM rescue_requests WHERE id = ?', [req.params.id]);
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('rescue_updated', { rescue: updated[0] });
+    }
+
     res.json({ success: true, data: { rescue: updated[0] } });
   } catch (error) { next(error); }
 };

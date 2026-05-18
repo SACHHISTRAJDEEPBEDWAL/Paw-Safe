@@ -105,10 +105,25 @@ const donationReceiptEmail = (name, amount, currency) => baseTemplate(`
   <p>Your support helps us rescue and care for animals in need. Every contribution makes a difference!</p>
 `);
 
+const criticalRescueAdminEmail = (rescueDetails) => baseTemplate(`
+  <h2>🚨 URGENT: Life-Threatening Rescue Reported! 🚨</h2>
+  <p>A new rescue request with <strong>CRITICAL</strong> priority has just been submitted and requires immediate attention.</p>
+  <div class="highlight" style="border-left-color: #dc3545; background-color: #fff3f3;">
+    <strong>Animal Type:</strong> ${rescueDetails.animal_type}<br>
+    <strong>Location:</strong> ${rescueDetails.location_address}<br>
+    <strong>Description:</strong> ${rescueDetails.description}
+  </div>
+  <p>Please log in to the admin dashboard immediately to dispatch a volunteer or coordinate a response.</p>
+  <div style="text-align: center;">
+    <a href="${process.env.FRONTEND_URL}/dashboard/rescues" class="btn" style="background-color: #dc3545;">View Urgent Rescues</a>
+  </div>
+`);
+
 module.exports = {
   verificationEmail,
   passwordResetEmail,
   adoptionStatusEmail,
   rescueAssignmentEmail,
-  donationReceiptEmail
+  donationReceiptEmail,
+  criticalRescueAdminEmail
 };
