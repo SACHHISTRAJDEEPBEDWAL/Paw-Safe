@@ -263,3 +263,18 @@ CREATE TABLE IF NOT EXISTS activity_logs (
   INDEX idx_user_action (user_id, action),
   INDEX idx_created (created_at)
 );
+
+-- ========================================
+-- USER CONTENT SUBMISSIONS (community tips and stories, reviewed by admin)
+-- Same table migrate-content.js adds to older databases
+-- ========================================
+CREATE TABLE IF NOT EXISTS user_content_submissions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT,
+  topic VARCHAR(50) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  body TEXT NOT NULL,
+  status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);

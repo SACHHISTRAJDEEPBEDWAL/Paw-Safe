@@ -16,6 +16,7 @@ PawSafe Rescue is a comprehensive full-stack web application that connects anima
 | Frontend | React 18, Vite, Tailwind CSS, React Router v6 |
 | Backend | Node.js, Express.js |
 | Database | MySQL 8.0 (XAMPP) |
+| Payments | Razorpay (test mode) |
 | Auth | JWT + bcrypt |
 | File Upload | Multer + Cloudinary |
 | Real-time | Socket.io |
@@ -32,23 +33,31 @@ PawSafe Rescue is a comprehensive full-stack web application that connects anima
 ### Setup
 
 ```bash
-# 1. Clone and install
-git clone <repo-url>
-cd pet-rescue-platform
+# 1. Clone and install (root, backend and frontend)
+git clone https://github.com/SACHHISTRAJDEEPBEDWAL/Paw-Safe.git
+cd Paw-Safe
 npm run install:all
 
-# 2. Setup Database
-# Start XAMPP MySQL, then import:
-# database/schema.sql
+# 2. Configure the backend
+cp backend/.env.example backend/.env
+# set JWT_SECRET; the DB defaults already match XAMPP
 
-# 3. Seed sample data
+# 3. Create the database
+# Start MySQL in XAMPP, then import database/schema.sql
+# (phpMyAdmin > Import, or: mysql -u root < database/schema.sql)
+
+# 4. Seed sample data
 cd backend
 npm run seed
 
-# 4. Start development
+# 5. Run frontend and backend together
 cd ..
 npm run dev
 ```
+
+Email, Cloudinary and Razorpay are optional. Without Cloudinary, uploaded images are saved to `backend/uploads/`. Set `OVERRIDE_EMAIL` while testing so every notification goes to your own inbox instead of the seeded users.
+
+Already have a database from an older version? Run `node ../migrate-content.js` from the `backend` folder to add the community submissions table.
 
 ### URLs
 - Frontend: http://localhost:5173
